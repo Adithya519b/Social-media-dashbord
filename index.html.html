@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Media Dashboard</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #17171e;
+    --surface2: #1e1e28;
+    --surface3: #25252f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #7c6dfa;
+    --accent2: #5ba8f5;
+    --accent3: #f06292;
+    --green: #4caf87;
+    --amber: #f5a623;
+    --red: #e05252;
+    --text: #f0f0f5;
+    --text2: #9090a8;
+    --text3: #5a5a70;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: 'Inter', -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px; min-height: 100vh; background: var(--surface);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    padding: 20px 0; flex-shrink: 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 20px 24px; font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px; background: var(--accent);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .nav-section { padding: 0 12px; margin-bottom: 6px; }
+  .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--text3); padding: 0 8px; margin-bottom: 4px; font-weight: 600; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+    border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+    font-size: 13.5px; color: var(--text2); position: relative;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(124,109,250,0.15); color: var(--accent); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 20px;
+  }
+  .nav-badge.red { background: var(--red); }
+  .sidebar-footer {
+    margin-top: auto; padding: 0 12px; border-top: 1px solid var(--border); padding-top: 16px;
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+    border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+  }
+  .user-chip:hover { background: var(--surface2); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .avatar.sm { width: 26px; height: 26px; font-size: 10px; }
+  .avatar.lg { width: 42px; height: 42px; font-size: 15px; }
+  .avatar.xl { width: 72px; height: 72px; font-size: 24px; }
+  .avatar-green { background: linear-gradient(135deg, var(--green), #3dd68c); }
+  .avatar-pink { background: linear-gradient(135deg, var(--accent3), #f48fb1); }
+  .avatar-amber { background: linear-gradient(135deg, var(--amber), #f7c948); }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-handle { font-size: 11px; color: var(--text3); }
+  .online-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    margin-left: auto; box-shadow: 0 0 0 2px var(--surface); flex-shrink: 0;
+  }
+
+  /* Main content */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .topbar {
+    height: 56px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0;
+  }
+  .topbar-title { font-size: 16px; font-weight: 700; flex: 1; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 12px; width: 220px;
+  }
+  .search-box input {
+    background: none; border: none; outline: none; font-size: 13px;
+    color: var(--text); width: 100%; font-family: var(--font);
+  }
+  .search-box input::placeholder { color: var(--text3); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface2); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text2); font-size: 16px; transition: all 0.15s; position: relative;
+  }
+  .icon-btn:hover { background: var(--surface3); color: var(--text); }
+  .notif-dot {
+    position: absolute; top: 5px; right: 5px; width: 7px; height: 7px;
+    background: var(--red); border-radius: 50%; border: 1.5px solid var(--surface);
+  }
+  .content { flex: 1; overflow-y: auto; padding: 24px; display: flex; gap: 20px; }
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+
+  /* Panels */
+  .left-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .right-col { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; }
+  .card-action { font-size: 12px; color: var(--accent); cursor: pointer; }
+  .card-action:hover { text-decoration: underline; }
+
+  /* Stat cards */
+  .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
+  }
+  .stat-label { font-size: 11.5px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+  .stat-value { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+  .stat-change {
+    font-size: 11px; margin-top: 4px;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+
+  /* Posts feed */
+  .post {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; transition: border-color 0.15s;
+  }
+  .post:hover { border-color: var(--border2); }
+  .post-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .post-meta { flex: 1; }
+  .post-name { font-size: 13.5px; font-weight: 700; }
+  .post-time { font-size: 11.5px; color: var(--text3); }
+  .post-body { font-size: 13.5px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+  .post-image {
+    width: 100%; border-radius: var(--radius-sm); background: var(--surface3);
+    height: 160px; object-fit: cover; margin-bottom: 12px; display: flex;
+    align-items: center; justify-content: center; font-size: 28px; color: var(--text3);
+  }
+  .post-actions { display: flex; gap: 20px; }
+  .post-action {
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text3);
+    cursor: pointer; transition: color 0.15s; padding: 4px 0;
+  }
+  .post-action:hover { color: var(--text2); }
+  .post-action.liked { color: var(--accent3); }
+  .post-action.liked .action-icon { transform: scale(1.15); }
+  .action-icon { font-size: 15px; transition: transform 0.15s; }
+  .posts-feed { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Compose */
+  .compose {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .compose-row { display: flex; gap: 12px; align-items: flex-start; }
+  .compose-box {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 13.5px; color: var(--text); font-family: var(--font);
+    resize: none; outline: none; min-height: 68px; transition: border-color 0.15s;
+  }
+  .compose-box:focus { border-color: var(--accent); }
+  .compose-box::placeholder { color: var(--text3); }
+  .compose-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .compose-tools { display: flex; gap: 8px; }
+  .compose-tool {
+    width: 28px; height: 28px; border-radius: 6px; background: none; border: none;
+    color: var(--text3); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; transition: all 0.15s;
+  }
+  .compose-tool:hover { background: var(--surface2); color: var(--text); }
+  .btn {
+    background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    font-family: var(--font);
+  }
+  .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.sm { padding: 5px 12px; font-size: 12px; }
+  .btn.outline {
+    background: none; border: 1px solid var(--border2); color: var(--text2);
+  }
+  .btn.outline:hover { background: var(--surface2); color: var(--text); }
+
+  /* Chart canvas */
+  .chart-wrap { position: relative; height: 200px; width: 100%; }
+
+  /* Messages */
+  .msg-list { display: flex; flex-direction: column; gap: 0; }
+  .msg-item {
+    display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.12s; border-radius: var(--radius-sm);
+    padding-left: 8px; padding-right: 8px;
+  }
+  .msg-item:last-child { border-bottom: none; }
+  .msg-item:hover { background: var(--surface2); }
+  .msg-item.active { background: rgba(124,109,250,0.08); }
+  .msg-info { flex: 1; min-width: 0; }
+  .msg-name { font-size: 13px; font-weight: 700; }
+  .msg-preview { font-size: 12px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .msg-time { font-size: 10.5px; color: var(--text3); }
+  .msg-unread {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+    font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    color: #fff;
+  }
+
+  /* Chat panel */
+  .chat-panel {
+    position: fixed; right: 24px; bottom: 24px; width: 300px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    display: flex; flex-direction: column; z-index: 100;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    max-height: 400px; transition: all 0.25s;
+  }
+  .chat-header {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-bottom: 1px solid var(--border); cursor: pointer;
+  }
+  .chat-header-info { flex: 1; }
+  .chat-name { font-size: 13.5px; font-weight: 700; }
+  .chat-status { font-size: 11px; color: var(--green); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .chat-messages::-webkit-scrollbar { width: 3px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+  .bubble {
+    max-width: 78%; padding: 8px 12px; border-radius: 14px;
+    font-size: 13px; line-height: 1.4; word-break: break-word;
+  }
+  .bubble.them { background: var(--surface3); color: var(--text); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .bubble.me { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .bubble-time { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .bubble-time.right { text-align: right; }
+  .chat-input-wrap {
+    padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px;
+  }
+  .chat-input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 7px 14px; font-size: 13px;
+    color: var(--text); font-family: var(--font); outline: none; transition: border-color 0.15s;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--text3); }
+  .send-btn {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+    border: none; color: #fff; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 15px; transition: all 0.15s; flex-shrink: 0;
+  }
+  .send-btn:hover { opacity: 0.85; }
+
+  /* Notifications */
+  .notif-panel {
+    position: fixed; top: 56px; right: 24px; width: 320px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    z-index: 200; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    display: none;
+  }
+  .notif-panel.open { display: block; }
+  .notif-panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .notif-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); transition: background 0.12s;
+    cursor: pointer;
+  }
+  .notif-item:hover { background: var(--surface2); }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item.unread { background: rgba(124,109,250,0.05); }
+  .notif-icon {
+    width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 15px; flex-shrink: 0;
+  }
+  .notif-icon.like { background: rgba(240,98,146,0.15); color: var(--accent3); }
+  .notif-icon.follow { background: rgba(124,109,250,0.15); color: var(--accent); }
+  .notif-icon.comment { background: rgba(91,168,245,0.15); color: var(--accent2); }
+  .notif-icon.redis { background: rgba(76,175,135,0.15); color: var(--green); }
+  .notif-text { flex: 1; }
+  .notif-msg { font-size: 12.5px; line-height: 1.4; }
+  .notif-msg strong { color: var(--text); }
+  .notif-time { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .redis-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(76,175,135,0.12); color: var(--green);
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+    border: 1px solid rgba(76,175,135,0.2);
+  }
+
+  /* Tags & pills */
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .tag.purple { background: rgba(124,109,250,0.15); color: #a89cf7; }
+  .tag.blue { background: rgba(91,168,245,0.15); color: #82b9f7; }
+  .tag.green { background: rgba(76,175,135,0.15); color: #6ad4a8; }
+  .tag.pink { background: rgba(240,98,146,0.15); color: #f48fb1; }
+
+  /* Trending */
+  .trend-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.15s;
+  }
+  .trend-item:last-child { border-bottom: none; }
+  .trend-item:hover { padding-left: 4px; }
+  .trend-rank { font-size: 12px; color: var(--text3); font-weight: 700; width: 16px; }
+  .trend-info { flex: 1; }
+  .trend-tag { font-size: 13px; font-weight: 700; }
+  .trend-count { font-size: 11px; color: var(--text3); }
+  .trend-bar-wrap { width: 60px; height: 4px; background: var(--surface3); border-radius: 2px; }
+  .trend-bar { height: 100%; border-radius: 2px; background: var(--accent); }
+
+  /* Suggested users */
+  .suggest-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .suggest-item:last-child { border-bottom: none; }
+  .suggest-info { flex: 1; min-width: 0; }
+  .suggest-name { font-size: 13px; font-weight: 700; }
+  .suggest-followers { font-size: 11px; color: var(--text3); }
+
+  /* Analytics tabs */
+  .tabs { display: flex; gap: 2px; background: var(--surface2); border-radius: var(--radius-sm); padding: 3px; }
+  .tab {
+    flex: 1; text-align: center; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border-radius: 6px; color: var(--text3); transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface3); color: var(--text); }
+
+  /* Profile view */
+  .profile-hero {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .profile-cover {
+    height: 120px;
+    background: linear-gradient(135deg, #3a2e6e 0%, #1a1a35 50%, #0d2340 100%);
+    position: relative;
+  }
+  .profile-cover-pattern {
+    position: absolute; inset: 0; opacity: 0.3;
+    background-image: radial-gradient(circle at 30% 50%, rgba(124,109,250,0.4) 0%, transparent 60%),
+      radial-gradient(circle at 70% 40%, rgba(91,168,245,0.3) 0%, transparent 50%);
+  }
+  .profile-body { padding: 0 20px 20px; }
+  .profile-avatar-wrap { margin-top: -36px; margin-bottom: 12px; }
+  .profile-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 800;
+    border: 3px solid var(--surface);
+  }
+  .profile-name { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+  .profile-handle { font-size: 13px; color: var(--text3); margin-bottom: 8px; }
+  .profile-bio { font-size: 13px; color: var(--text2); line-height: 1.55; margin-bottom: 14px; }
+  .profile-stats { display: flex; gap: 24px; }
+  .profile-stat { text-align: center; }
+  .profile-stat-val { font-size: 17px; font-weight: 800; }
+  .profile-stat-label { font-size: 11px; color: var(--text3); }
+
+  /* Media grid */
+  .media-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
+  .media-thumb {
+    aspect-ratio: 1; background: var(--surface3); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: var(--text3); cursor: pointer; transition: all 0.15s; overflow: hidden;
+  }
+  .media-thumb:hover { opacity: 0.8; transform: scale(0.97); }
+
+  /* Analytics section */
+  .analytics-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+
+  /* Redis indicator */
+  .redis-strip {
+    background: rgba(76,175,135,0.08); border: 1px solid rgba(76,175,135,0.15);
+    border-radius: var(--radius-sm); padding: 8px 14px;
+    display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--green);
+  }
+  .redis-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.5; transform:scale(1.3); } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* Websocket indicator */
+  .ws-badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+    background: rgba(76,175,135,0.1); border: 1px solid rgba(76,175,135,0.2);
+    border-radius: 20px; font-size: 11px; color: var(--green); font-weight: 600;
+  }
+  .ws-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+
+  /* Page views */
+  .page { display: none; }
+  .page.active { display: flex; flex: 1; gap: 20px; }
+
+  /* Progress bar */
+  .progress-wrap { height: 6px; background: var(--surface3); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .progress-bar { height: 100%; border-radius: 3px; transition: width 0.5s; }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--border2); border-radius: var(--radius);
+    padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: rgba(124,109,250,0.04); }
+  .upload-icon { font-size: 32px; color: var(--text3); margin-bottom: 8px; }
+  .upload-text { font-size: 13px; color: var(--text2); }
+  .upload-hint { font-size: 11.5px; color: var(--text3); margin-top: 4px; }
+
+  /* Engagement circles */
+  .circle-stat { text-align: center; }
+  .circle-val { font-size: 22px; font-weight: 800; }
+  .circle-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">⚡</div>
+    <span>Nexus</span>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Menu</div>
+    <div class="nav-item active" onclick="showPage('feed')">
+      <span class="icon">🏠</span> Feed
+    </div>
+    <div class="nav-item" onclick="showPage('profile')">
+      <span class="icon">👤</span> Profile
+    </div>
+    <div class="nav-item" onclick="showPage('messages')">
+      <span class="icon">💬</span> Messages
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('analytics')">
+      <span class="icon">📊</span> Analytics
+    </div>
+    <div class="nav-item" onclick="showPage('media')">
+      <span class="icon">🖼️</span> Media
+    </div>
+  </div>
+  <div class="nav-section" style="margin-top:8px;">
+    <div class="nav-label">Discover</div>
+    <div class="nav-item" onclick="showPage('explore')">
+      <span class="icon">🔍</span> Explore
+    </div>
+    <div class="nav-item" onclick="showPage('notifications')">
+      <span class="icon">🔔</span> Notifications
+      <span class="nav-badge red" id="notif-count">5</span>
+    </div>
+  </div>
+  <div class="nav-section" style="margin-top:8px;">
+    <div class="nav-label">System</div>
+    <div class="redis-strip" style="margin: 0 8px;">
+      <div class="redis-dot"></div>
+      Redis: Connected
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar">AK</div>
+      <div class="user-info">
+        <div class="user-name">Arjun Kumar</div>
+        <div class="user-handle">@arjunk</div>
+      </div>
+      <div class="online-dot"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="page-title">Feed</span>
+    <div class="search-box">
+      <span style="font-size:14px;color:var(--text3);">🔍</span>
+      <input type="text" placeholder="Search posts, users..." />
+    </div>
+    <span class="ws-badge"><span class="ws-dot"></span>Socket.IO Live</span>
+    <div class="icon-btn" onclick="toggleNotif()" id="notif-btn">
+      🔔
+      <div class="notif-dot" id="notif-dot"></div>
+    </div>
+    <div class="icon-btn">⚙️</div>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- FEED PAGE -->
+    <div class="page active" id="page-feed">
+      <div class="left-col">
+        <!-- Compose -->
+        <div class="compose">
+          <div class="compose-row">
+            <div class="avatar">AK</div>
+            <textarea class="compose-box" id="compose-text" placeholder="What's happening? Share with your network…" rows="3"></textarea>
+          </div>
+          <div class="compose-footer">
+            <div class="compose-tools">
+              <button class="compose-tool" title="Image">🖼️</button>
+              <button class="compose-tool" title="Video">🎥</button>
+              <button class="compose-tool" title="Poll">📊</button>
+              <button class="compose-tool" title="Emoji">😊</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="font-size:12px;color:var(--text3);" id="char-count">280</span>
+              <button class="btn sm" onclick="postTweet()">Post</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Posts feed -->
+        <div class="posts-feed" id="posts-feed"></div>
+      </div>
+
+      <div class="right-col">
+        <!-- Trending -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Trending</span>
+            <span class="card-action">See all</span>
+          </div>
+          <div id="trending-list"></div>
+        </div>
+
+        <!-- Suggested users -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Who to follow</span>
+            <span class="card-action">Refresh</span>
+          </div>
+          <div id="suggested-users"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile">
+      <div class="left-col">
+        <div class="profile-hero">
+          <div class="profile-cover"><div class="profile-cover-pattern"></div></div>
+          <div class="profile-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar">AK</div>
+              </div>
+              <div style="display:flex;gap:8px;padding-bottom:4px;">
+                <button class="btn outline sm">Edit Profile</button>
+                <button class="btn sm">Share</button>
+              </div>
+            </div>
+            <div class="profile-name">Arjun Kumar</div>
+            <div class="profile-handle">@arjunk · Joined April 2022</div>
+            <div class="profile-bio">Full-stack developer 🚀 · Building things with MERN · Chittoor, Andhra Pradesh · Open source contributor</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+              <span class="tag purple">Developer</span>
+              <span class="tag blue">Open Source</span>
+              <span class="tag green">MERN Stack</span>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat"><div class="profile-stat-val">248</div><div class="profile-stat-label">Posts</div></div>
+              <div class="profile-stat"><div class="profile-stat-val">4.2K</div><div class="profile-stat-label">Followers</div></div>
+              <div class="profile-stat"><div class="profile-stat-val">319</div><div class="profile-stat-label">Following</div></div>
+              <div class="profile-stat"><div class="profile-stat-val">18.3K</div><div class="profile-stat-label">Likes</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Posts</span>
+            <div class="tabs" style="width:auto;">
+              <div class="tab active">All</div>
+              <div class="tab">Media</div>
+              <div class="tab">Likes</div>
+            </div>
+          </div>
+          <div class="posts-feed" id="profile-posts"></div>
+        </div>
+      </div>
+      <div class="right-col">
+        <!-- Upload media -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Upload Media</span></div>
+          <div class="upload-zone" onclick="triggerUpload()">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">Drop files here or click to browse</div>
+            <div class="upload-hint">PNG, JPG, GIF, MP4 — max 50MB</div>
+          </div>
+          <input type="file" id="file-input" accept="image/*,video/*" style="display:none;" onchange="handleUpload(event)" multiple />
+          <div id="uploaded-media" style="margin-top:12px;"></div>
+        </div>
+        <!-- Media grid -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Media Library</span></div>
+          <div class="media-grid" id="media-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES PAGE -->
+    <div class="page" id="page-messages">
+      <div style="width:280px;flex-shrink:0;">
+        <div class="card" style="height:calc(100vh - 100px);overflow-y:auto;">
+          <div class="card-header" style="position:sticky;top:0;background:var(--surface);z-index:1;padding-bottom:8px;">
+            <span class="card-title">Messages</span>
+            <button class="btn sm">New</button>
+          </div>
+          <div class="msg-list" id="msg-list"></div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+          <div class="card-header" style="border-bottom:1px solid var(--border);padding-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar avatar-green">PK</div>
+              <div>
+                <div style="font-size:14px;font-weight:700;">Priya Krishnan</div>
+                <div style="font-size:12px;color:var(--green);">● Online now</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <div class="icon-btn">📞</div>
+              <div class="icon-btn">📹</div>
+              <div class="icon-btn">ℹ️</div>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;" id="chat-messages-main">
+          </div>
+          <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;">
+            <input type="text" class="chat-input" id="main-chat-input" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendMainMsg()" style="flex:1;" />
+            <button class="send-btn" onclick="sendMainMsg()">➤</button>
+          </div>
+        </div>
+        <div class="redis-strip">
+          <div class="redis-dot"></div>
+          Messages delivered via Socket.IO WebSockets · Presence cached in Redis · End-to-end encrypted
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS PAGE -->
+    <div class="page" id="page-analytics">
+      <div class="left-col">
+        <!-- Stats row -->
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Followers</div>
+            <div class="stat-value" style="color:var(--accent);">4,218</div>
+            <div class="stat-change up">↑ 12.4% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Post Impressions</div>
+            <div class="stat-value" style="color:var(--accent2);">48.7K</div>
+            <div class="stat-change up">↑ 8.2% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Engagement Rate</div>
+            <div class="stat-value" style="color:var(--green);">6.3%</div>
+            <div class="stat-change down">↓ 0.8% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Profile Visits</div>
+            <div class="stat-value" style="color:var(--amber);">1,092</div>
+            <div class="stat-change up">↑ 24.1% this week</div>
+          </div>
+        </div>
+
+        <!-- Engagement chart -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Engagement Over Time</span>
+            <div class="tabs" style="width:auto;">
+              <div class="tab active" onclick="updateChart('7d',this)">7D</div>
+              <div class="tab" onclick="updateChart('30d',this)">30D</div>
+              <div class="tab" onclick="updateChart('90d',this)">90D</div>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:240px;">
+            <canvas id="engagementChart" role="img" aria-label="Line chart showing likes, comments, and shares over 7 days">Engagement data over time.</canvas>
+          </div>
+        </div>
+
+        <!-- Top posts -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Top Performing Posts</span>
+            <span class="card-action">Export CSV</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr style="color:var(--text3);">
+                <th style="text-align:left;padding:6px 0;font-weight:600;">Post</th>
+                <th style="text-align:right;padding:6px 0;font-weight:600;">Likes</th>
+                <th style="text-align:right;padding:6px 0;font-weight:600;">Comments</th>
+                <th style="text-align:right;padding:6px 0;font-weight:600;">Shares</th>
+                <th style="text-align:right;padding:6px 0;font-weight:600;">Reach</th>
+              </tr>
+            </thead>
+            <tbody id="top-posts-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="right-col">
+        <!-- Audience breakdown -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Audience Breakdown</span></div>
+          <div class="chart-wrap" style="height:200px;">
+            <canvas id="audienceChart" role="img" aria-label="Pie chart showing audience demographics">Audience demographics breakdown.</canvas>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;" id="audience-legend"></div>
+        </div>
+        <!-- Best times -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Best Times to Post</span></div>
+          <div id="best-times"></div>
+        </div>
+        <!-- Follower growth -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Follower Sources</span></div>
+          <div id="follower-sources"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEDIA PAGE -->
+    <div class="page" id="page-media">
+      <div class="left-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Media Library</span>
+            <button class="btn sm" onclick="triggerUpload()">Upload Files</button>
+          </div>
+          <input type="file" id="file-input2" accept="image/*,video/*" style="display:none;" onchange="handleUpload(event)" multiple />
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <span class="tag purple" style="cursor:pointer;">All (24)</span>
+            <span class="tag blue" style="cursor:pointer;">Photos (18)</span>
+            <span class="tag green" style="cursor:pointer;">Videos (6)</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;" id="full-media-grid"></div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Upload</span></div>
+          <div class="upload-zone" onclick="triggerUpload()">
+            <div class="upload-icon">☁️</div>
+            <div class="upload-text">Upload media files</div>
+            <div class="upload-hint">Drag & drop or click to browse</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Storage</span></div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:10px;">2.4 GB of 15 GB used</div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:16%;background:var(--accent);"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text3);">16% used</span>
+            <span style="font-size:11px;color:var(--text3);">12.6 GB free</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPLORE PAGE -->
+    <div class="page" id="page-explore">
+      <div class="left-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Trending Posts</span></div>
+          <div class="posts-feed" id="explore-posts"></div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Trending Topics</span></div>
+          <div id="explore-trending"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS PAGE -->
+    <div class="page" id="page-notifications">
+      <div class="left-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Notifications</span>
+            <button class="btn outline sm" onclick="markAllRead()">Mark all read</button>
+          </div>
+          <div style="margin-bottom:12px;" class="redis-strip">
+            <div class="redis-dot"></div>
+            Notifications powered by Redis Pub/Sub · Real-time delivery via Socket.IO
+          </div>
+          <div id="full-notifications"></div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Notification Settings</span></div>
+          <div id="notif-settings"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Notification Panel -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-header">
+    <span style="font-weight:700;font-size:14px;">Notifications</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="redis-badge">⚡ Redis</span>
+      <span style="font-size:12px;color:var(--accent);cursor:pointer;" onclick="markAllRead()">Clear all</span>
+    </div>
+  </div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- Floating Chat -->
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-header" onclick="toggleChat()">
+    <div class="avatar sm avatar-green">PK</div>
+    <div class="chat-header-info">
+      <div class="chat-name">Priya Krishnan</div>
+      <div class="chat-status">● Online · Socket.IO</div>
+    </div>
+    <div id="chat-toggle-icon" style="color:var(--text3);font-size:16px;">▼</div>
+  </div>
+  <div id="chat-body" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-wrap">
+      <input type="text" class="chat-input" id="chat-input" placeholder="Message…" onkeydown="if(event.key==='Enter')sendChatMsg()" />
+      <button class="send-btn" onclick="sendChatMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+
+// ======= DATA =======
+const POSTS = [
+  { id:1, user:'Priya K.', handle:'@priyak', avatar:'PK', avatarClass:'avatar-green', time:'2m ago', text:'Just deployed my first Socket.IO app with Redis pub/sub for notifications 🚀 The real-time experience is incredible! #nodejs #redis #socketio', likes:142, comments:28, shares:19, liked:false, hasImage:true, imageEmoji:'🌐' },
+  { id:2, user:'Dev Sharma', handle:'@devs', avatar:'DS', avatarClass:'avatar-amber', time:'15m ago', text:'MongoDB aggregation pipelines are underrated. Used $lookup, $unwind, and $group to build a powerful analytics query in minutes. Way more flexible than SQL for this use case.', likes:89, comments:14, shares:31, liked:false },
+  { id:3, user:'Anika Mehta', handle:'@anikam', avatar:'AM', avatarClass:'avatar-pink', time:'1h ago', text:'React 19 concurrent features + Suspense are a game changer for complex dashboards. Combining with Express.js streaming APIs gives buttery smooth UX even on slow connections 🤌', likes:203, comments:47, shares:65, liked:false, hasImage:true, imageEmoji:'⚛️' },
+  { id:4, user:'Ravi Teja', handle:'@ravit', avatar:'RT', avatarClass:'', time:'3h ago', text:'Quick tip: Use Redis ZADD with timestamps as scores to implement efficient activity feeds and notification queues. Much faster than polling a database every second! #performance', likes:56, comments:8, shares:12, liked:false },
+  { id:5, user:'Kavya R.', handle:'@kavyar', avatar:'KR', avatarClass:'avatar-green', time:'5h ago', text:'Built a file upload pipeline with Node.js streams + MongoDB GridFS today. Handling 100MB videos without memory issues. Streams are the answer 💡 #nodejs #mongodb', likes:178, comments:33, shares:44, liked:false },
+];
+
+const MESSAGES = [
+  { id:1, name:'Priya Krishnan', avatar:'PK', avatarClass:'avatar-green', preview:'Hey, did you check the PR?', time:'2m', unread:2, active:true },
+  { id:2, name:'Dev Sharma', avatar:'DS', avatarClass:'avatar-amber', preview:'The Redis config is live now', time:'18m', unread:1 },
+  { id:3, name:'Anika Mehta', avatar:'AM', avatarClass:'avatar-pink', preview:'Thanks for the code review 🙌', time:'1h', unread:0 },
+  { id:4, name:'Ravi Teja', avatar:'RT', avatarClass:'', preview:'Let me know when you push', time:'3h', unread:0 },
+  { id:5, name:'Team Nexus', avatar:'TN', avatarClass:'avatar-amber', preview:'Sprint planning at 3pm today', time:'5h', unread:0 },
+];
+
+const CHAT_HISTORY = [
+  { from:'them', text:"Hey! Did you check the new PR I pushed?" },
+  { from:'me', text:"Just looking at it now — the Socket.IO integration looks clean 👌" },
+  { from:'them', text:"Thanks! I also added Redis caching for the notification queue. Should handle 10k users easily now." },
+  { from:'me', text:"Perfect. Let me test the WebSocket reconnection logic and I'll merge it." },
+];
+
+const TRENDING = [
+  { tag:'#ReactJS', count:'48.2K posts', pct:95 },
+  { tag:'#NodeJS', count:'36.1K posts', pct:78 },
+  { tag:'#MongoDB', count:'29.8K posts', pct:64 },
+  { tag:'#SocketIO', count:'18.4K posts', pct:40 },
+  { tag:'#Redis', count:'12.7K posts', pct:28 },
+];
+
+const SUGGESTED = [
+  { name:'Siddharth V.', handle:'@sidd', avatar:'SV', avatarClass:'avatar-amber', followers:'12.4K followers', following:false },
+  { name:'Deepika R.', handle:'@deepikar', avatar:'DR', avatarClass:'avatar-pink', followers:'8.9K followers', following:false },
+  { name:'Kiran C.', handle:'@kiranc', avatar:'KC', avatarClass:'avatar-green', followers:'5.2K followers', following:false },
+];
+
+const NOTIFICATIONS = [
+  { id:1, type:'like', icon:'❤️', text:'<strong>Priya K.</strong> liked your post about Socket.IO', time:'2m ago', unread:true },
+  { id:2, type:'follow', icon:'👤', text:'<strong>Dev Sharma</strong> started following you', time:'5m ago', unread:true },
+  { id:3, type:'comment', icon:'💬', text:'<strong>Anika M.</strong> commented: "Great post! MongoDB is amazing"', time:'12m ago', unread:true },
+  { id:4, type:'redis', icon:'⚡', text:'Redis Pub/Sub: 3 new follower events pushed to your notification queue', time:'14m ago', unread:true },
+  { id:5, type:'like', icon:'❤️', text:'<strong>Ravi T.</strong> and <strong>42 others</strong> liked your React post', time:'1h ago', unread:true },
+  { id:6, type:'comment', icon:'💬', text:'<strong>Kavya R.</strong> replied to your comment', time:'2h ago', unread:false },
+  { id:7, type:'follow', icon:'👤', text:'<strong>Siddharth V.</strong> started following you', time:'3h ago', unread:false },
+  { id:8, type:'redis', icon:'⚡', text:'Redis cache invalidated · Profile view count updated in real-time', time:'4h ago', unread:false },
+];
+
+const TOP_POSTS_DATA = [
+  { text:'Socket.IO + Redis tutorial…', likes:142, comments:28, shares:19, reach:'4.2K' },
+  { text:'React 19 concurrent features…', likes:203, comments:47, shares:65, reach:'8.1K' },
+  { text:'MongoDB GridFS file streams…', likes:178, comments:33, shares:44, reach:'6.7K' },
+  { text:'Node.js performance tips…', likes:98, comments:21, shares:38, reach:'3.9K' },
+  { text:'Express.js middleware…', likes:76, comments:15, shares:22, reach:'2.8K' },
+];
+
+const MEDIA_EMOJIS = ['🌐','⚛️','📊','🚀','🎯','💡','🔐','🌿','🎨','📱','💻','🧩','🎬','🔗','📡','📦','🧪','⚙️'];
+
+// ======= RENDER FUNCTIONS =======
+
+function renderPosts(containerId, posts) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = posts.map(p => `
+    <div class="post" id="post-${p.id}">
+      <div class="post-header">
+        <div class="avatar ${p.avatarClass}">${p.avatar}</div>
+        <div class="post-meta">
+          <div class="post-name">${p.user} <span style="color:var(--text3);font-weight:400;font-size:12px;">${p.handle}</span></div>
+          <div class="post-time">${p.time}</div>
+        </div>
+        <div style="color:var(--text3);cursor:pointer;font-size:16px;">⋯</div>
+      </div>
+      <div class="post-body">${p.text}</div>
+      ${p.hasImage ? `<div class="post-image">${p.imageEmoji}</div>` : ''}
+      <div class="post-actions">
+        <div class="post-action ${p.liked?'liked':''}" onclick="toggleLike(${p.id}, this)">
+          <span class="action-icon">${p.liked?'❤️':'🤍'}</span>
+          <span id="likes-${p.id}">${p.likes}</span>
+        </div>
+        <div class="post-action" onclick="showComment(${p.id})">
+          <span class="action-icon">💬</span>
+          <span>${p.comments}</span>
+        </div>
+        <div class="post-action" onclick="sharePost(${p.id}, this)">
+          <span class="action-icon">🔁</span>
+          <span>${p.shares}</span>
+        </div>
+        <div class="post-action" style="margin-left:auto;">
+          <span class="action-icon" onclick="bookmarkPost(this)">🔖</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTrending() {
+  document.getElementById('trending-list').innerHTML = TRENDING.map((t,i) => `
+    <div class="trend-item">
+      <div class="trend-rank">${i+1}</div>
+      <div class="trend-info">
+        <div class="trend-tag">${t.tag}</div>
+        <div class="trend-count">${t.count}</div>
+      </div>
+      <div class="trend-bar-wrap"><div class="trend-bar" style="width:${t.pct}%;"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderSuggested() {
+  document.getElementById('suggested-users').innerHTML = SUGGESTED.map((u,i) => `
+    <div class="suggest-item">
+      <div class="avatar sm ${u.avatarClass}">${u.avatar}</div>
+      <div class="suggest-info">
+        <div class="suggest-name">${u.name}</div>
+        <div class="suggest-followers">${u.followers}</div>
+      </div>
+      <button class="btn outline sm" id="follow-btn-${i}" onclick="toggleFollow(${i},this)">${u.following?'Following':'Follow'}</button>
+    </div>
+  `).join('');
+}
+
+function renderMessages() {
+  document.getElementById('msg-list').innerHTML = MESSAGES.map(m => `
+    <div class="msg-item ${m.active?'active':''}">
+      <div class="avatar sm ${m.avatarClass}">${m.avatar}</div>
+      <div class="msg-info">
+        <div class="msg-name">${m.name}</div>
+        <div class="msg-preview">${m.preview}</div>
+      </div>
+      <div class="msg-meta">
+        <div class="msg-time">${m.time}</div>
+        ${m.unread ? `<div class="msg-unread">${m.unread}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMainChat() {
+  const el = document.getElementById('chat-messages-main');
+  if (!el) return;
+  el.innerHTML = CHAT_HISTORY.map(m => `
+    <div style="display:flex;flex-direction:column;align-items:${m.from==='me'?'flex-end':'flex-start'};">
+      <div class="bubble ${m.from}">${m.text}</div>
+    </div>
+  `).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderFloatChat() {
+  const el = document.getElementById('chat-messages');
+  el.innerHTML = CHAT_HISTORY.slice(-3).map(m => `
+    <div style="display:flex;flex-direction:column;align-items:${m.from==='me'?'flex-end':'flex-start'};">
+      <div class="bubble ${m.from}">${m.text}</div>
+    </div>
+  `).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderNotifications(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = NOTIFICATIONS.map(n => `
+    <div class="notif-item ${n.unread?'unread':''}" onclick="readNotif(${n.id},this)">
+      <div class="notif-icon ${n.type}">${n.icon}</div>
+      <div class="notif-text">
+        <div class="notif-msg">${n.type==='redis'?`<span class="redis-badge">⚡ Redis</span> `:''} ${n.text}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+      ${n.unread ? '<div style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px;"></div>' : ''}
+    </div>
+  `).join('');
+}
+
+function renderMediaGrid(containerId, count) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = MEDIA_EMOJIS.slice(0,count).map(e => `
+    <div class="media-thumb">${e}</div>
+  `).join('');
+}
+
+function renderAnalytics() {
+  // Top posts table
+  document.getElementById('top-posts-table').innerHTML = TOP_POSTS_DATA.map(p => `
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:8px 0;color:var(--text2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.text}</td>
+      <td style="text-align:right;padding:8px 0;color:var(--accent3);">${p.likes}</td>
+      <td style="text-align:right;padding:8px 0;color:var(--accent2);">${p.comments}</td>
+      <td style="text-align:right;padding:8px 0;color:var(--green);">${p.shares}</td>
+      <td style="text-align:right;padding:8px 0;font-weight:700;">${p.reach}</td>
+    </tr>
+  `).join('');
+
+  // Best times
+  const times = [
+    { time:'8 – 10 AM', score:92, day:'Mon–Fri' },
+    { time:'12 – 2 PM', score:78, day:'Mon–Sun' },
+    { time:'6 – 9 PM', score:88, day:'Tue–Thu' },
+  ];
+  document.getElementById('best-times').innerHTML = times.map(t => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">
+        <span style="font-weight:600;">${t.time}</span>
+        <span style="color:var(--text3);">${t.day} · ${t.score}% reach</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${t.score}%;background:var(--accent);"></div></div>
+    </div>
+  `).join('');
+
+  // Follower sources
+  const sources = [
+    { label:'Organic search', pct:38, color:'var(--accent)' },
+    { label:'Hashtag discovery', pct:27, color:'var(--accent2)' },
+    { label:'Shared posts', pct:21, color:'var(--green)' },
+    { label:'Direct follows', pct:14, color:'var(--amber)' },
+  ];
+  document.getElementById('follower-sources').innerHTML = sources.map(s => `
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+        <span style="color:var(--text2);">${s.label}</span>
+        <span style="font-weight:700;">${s.pct}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${s.pct}%;background:${s.color};"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderNotifSettings() {
+  const settings = [
+    { label:'Likes on posts', icon:'❤️', on:true },
+    { label:'New followers', icon:'👤', on:true },
+    { label:'Comments', icon:'💬', on:true },
+    { label:'Mentions', icon:'@', on:true },
+    { label:'System alerts', icon:'⚡', on:false },
+  ];
+  document.getElementById('notif-settings').innerHTML = settings.map((s,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:16px;">${s.icon}</span>
+      <span style="flex:1;font-size:13px;">${s.label}</span>
+      <div onclick="toggleSetting(${i},this)" style="
+        width:36px;height:20px;border-radius:10px;cursor:pointer;transition:background 0.2s;
+        background:${s.on?'var(--accent)':'var(--surface3)'};
+        display:flex;align-items:center;padding:2px;
+      ">
+        <div style="width:16px;height:16px;border-radius:50%;background:#fff;transition:transform 0.2s;transform:${s.on?'translateX(16px)':'translateX(0)'};"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ======= CHARTS =======
+let engagementChart, audienceChart;
+
+function initCharts() {
+  const ctx1 = document.getElementById('engagementChart');
+  const ctx2 = document.getElementById('audienceChart');
+  if (!ctx1 || !ctx2) return;
+
+  const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  engagementChart = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label:'Likes', data:[142,189,97,234,178,312,267], borderColor:'#f06292', backgroundColor:'rgba(240,98,146,0.08)', tension:0.4, pointRadius:3, fill:true, borderWidth:2 },
+        { label:'Comments', data:[28,34,19,52,41,67,58], borderColor:'#5ba8f5', backgroundColor:'rgba(91,168,245,0.06)', tension:0.4, pointRadius:3, fill:true, borderWidth:2 },
+        { label:'Shares', data:[19,27,11,38,29,54,43], borderColor:'#4caf87', backgroundColor:'rgba(76,175,135,0.06)', tension:0.4, pointRadius:3, fill:true, borderWidth:2 },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{
+        x:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#9090a8',font:{size:11}} },
+        y:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#9090a8',font:{size:11}} }
+      }
+    }
+  });
+
+  audienceChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels:['18–24','25–34','35–44','45+'],
+      datasets:[{ data:[28,42,19,11], backgroundColor:['#7c6dfa','#5ba8f5','#4caf87','#f5a623'], borderWidth:0, hoverOffset:4 }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      cutout:'68%'
+    }
+  });
+
+  document.getElementById('audience-legend').innerHTML = [
+    {label:'18–24', pct:'28%', color:'#7c6dfa'},
+    {label:'25–34', pct:'42%', color:'#5ba8f5'},
+    {label:'35–44', pct:'19%', color:'#4caf87'},
+    {label:'45+', pct:'11%', color:'#f5a623'},
+  ].map(a => `
+    <span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text2);">
+      <span style="width:10px;height:10px;border-radius:2px;background:${a.color};display:inline-block;"></span>
+      ${a.label} · ${a.pct}
+    </span>
+  `).join('');
+}
+
+function updateChart(period, el) {
+  document.querySelectorAll('#page-analytics .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const data7  = [[142,189,97,234,178,312,267],[28,34,19,52,41,67,58],[19,27,11,38,29,54,43]];
+  const data30 = Array.from({length:30},()=>Math.floor(Math.random()*300+50));
+  if (engagementChart) {
+    if (period==='7d') {
+      engagementChart.data.labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      engagementChart.data.datasets.forEach((d,i)=>d.data=data7[i]);
+    } else if (period==='30d') {
+      engagementChart.data.labels=Array.from({length:30},(_,i)=>`Day ${i+1}`);
+      engagementChart.data.datasets.forEach(d=>d.data=Array.from({length:30},()=>Math.floor(Math.random()*300+20)));
+    } else {
+      engagementChart.data.labels=Array.from({length:12},(_,i)=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]);
+      engagementChart.data.datasets.forEach(d=>d.data=Array.from({length:12},()=>Math.floor(Math.random()*5000+500)));
+    }
+    engagementChart.update();
+  }
+}
+
+// ======= INTERACTIONS =======
+function toggleLike(postId, el) {
+  const post = POSTS.find(p=>p.id===postId);
+  if (!post) return;
+  post.liked = !post.liked;
+  post.likes += post.liked ? 1 : -1;
+  el.querySelector('.action-icon').textContent = post.liked ? '❤️' : '🤍';
+  el.classList.toggle('liked', post.liked);
+  document.getElementById(`likes-${postId}`).textContent = post.likes;
+  if (post.liked) pushNotif(`Your post got a new like! (+1 via Socket.IO)`,'like');
+}
+
+function toggleFollow(i, btn) {
+  SUGGESTED[i].following = !SUGGESTED[i].following;
+  btn.textContent = SUGGESTED[i].following ? 'Following' : 'Follow';
+  btn.classList.toggle('outline', !SUGGESTED[i].following);
+  if (SUGGESTED[i].following) pushNotif(`You followed ${SUGGESTED[i].name}`,'follow');
+}
+
+function sharePost(id, el) {
+  el.querySelector('.action-icon').textContent = '✅';
+  setTimeout(()=>el.querySelector('.action-icon').textContent='🔁', 1500);
+}
+
+function bookmarkPost(el) {
+  el.textContent = el.textContent==='🔖' ? '✅' : '🔖';
+}
+
+function showComment(id) {
+  const input = document.createElement('div');
+  input.style.cssText='display:flex;gap:8px;margin-top:10px;';
+  input.innerHTML=`<div class="avatar sm">AK</div><input class="chat-input" style="flex:1;" placeholder="Write a comment…" onkeydown="if(event.key==='Enter'){addComment(${id},this)}"/>`;
+  const post=document.getElementById(`post-${id}`);
+  const existing=post.querySelector('.comment-input');
+  if(existing){existing.remove();return;}
+  input.className='comment-input';
+  post.appendChild(input);
+  input.querySelector('input').focus();
+}
+
+function addComment(postId, input) {
+  const val = input.value.trim();
+  if (!val) return;
+  const post = POSTS.find(p=>p.id===postId);
+  post.comments++;
+  const el = document.getElementById(`post-${postId}`);
+  el.querySelector('.comment-input').remove();
+  // refresh
+  renderPosts('posts-feed', POSTS);
+  pushNotif('Your comment was posted in real-time via Socket.IO', 'comment');
+}
+
+let chatOpen = true;
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-body').style.display = chatOpen ? 'flex' : 'none';
+  document.getElementById('chat-toggle-icon').textContent = chatOpen ? '▼' : '▲';
+}
+
+function sendChatMsg() {
+  const input = document.getElementById('chat-input');
+  const val = input.value.trim();
+  if (!val) return;
+  CHAT_HISTORY.push({ from:'me', text:val });
+  input.value='';
+  renderFloatChat();
+  setTimeout(()=>{
+    CHAT_HISTORY.push({ from:'them', text:autoReply(val) });
+    renderFloatChat();
+  },1200);
+}
+
+function sendMainMsg() {
+  const input = document.getElementById('main-chat-input');
+  const val = input.value.trim();
+  if (!val) return;
+  CHAT_HISTORY.push({ from:'me', text:val });
+  input.value='';
+  renderMainChat();
+  setTimeout(()=>{
+    CHAT_HISTORY.push({ from:'them', text:autoReply(val) });
+    renderMainChat();
+  },1200);
+}
+
+function autoReply(msg) {
+  const replies = [
+    "Got it! I'll check that now 👍",
+    "That's a great point! The WebSocket latency is really low.",
+    "Redis cache is helping a lot with the notification throughput.",
+    "Definitely! Let's sync up after standup.",
+    "The MongoDB aggregation pipeline handles that perfectly.",
+    "Sounds good! I'll push the fix in 5 mins.",
+  ];
+  return replies[Math.floor(Math.random()*replies.length)];
+}
+
+function postTweet() {
+  const ta = document.getElementById('compose-text');
+  const val = ta.value.trim();
+  if (!val) return;
+  const newPost = {
+    id: Date.now(), user:'Arjun Kumar', handle:'@arjunk', avatar:'AK', avatarClass:'',
+    time:'just now', text:val, likes:0, comments:0, shares:0, liked:false
+  };
+  POSTS.unshift(newPost);
+  ta.value='';
+  document.getElementById('char-count').textContent='280';
+  renderPosts('posts-feed', POSTS);
+  pushNotif('Post published via Socket.IO broadcast 🚀', 'redis');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const ta = document.getElementById('compose-text');
+  if (ta) ta.addEventListener('input',()=>{
+    document.getElementById('char-count').textContent = Math.max(0,280-ta.value.length);
+  });
+});
+
+// Notifications
+let notifOpen = false;
+function toggleNotif() {
+  notifOpen = !notifOpen;
+  document.getElementById('notif-panel').classList.toggle('open', notifOpen);
+}
+
+document.addEventListener('click', e=>{
+  if (!e.target.closest('#notif-panel') && !e.target.closest('#notif-btn')) {
+    document.getElementById('notif-panel').classList.remove('open');
+    notifOpen = false;
+  }
+});
+
+function markAllRead() {
+  NOTIFICATIONS.forEach(n=>n.unread=false);
+  document.getElementById('notif-count').textContent='0';
+  document.getElementById('notif-dot').style.display='none';
+  renderNotifications('notif-list');
+  renderNotifications('full-notifications');
+}
+
+function readNotif(id, el) {
+  const n = NOTIFICATIONS.find(n=>n.id===id);
+  if (n) n.unread=false;
+  el.classList.remove('unread');
+  const dot = el.querySelector('[style*="border-radius:50%"]');
+  if (dot) dot.remove();
+}
+
+function pushNotif(msg, type) {
+  NOTIFICATIONS.unshift({ id:Date.now(), type, icon:type==='like'?'❤️':type==='follow'?'👤':type==='redis'?'⚡':'💬', text:msg, time:'just now', unread:true });
+  const cnt = NOTIFICATIONS.filter(n=>n.unread).length;
+  document.getElementById('notif-count').textContent=cnt;
+  document.getElementById('notif-dot').style.display='block';
+  renderNotifications('notif-list');
+  renderNotifications('full-notifications');
+}
+
+function toggleSetting(i,el) {
+  const isOn = el.style.background.includes('var(--accent)');
+  el.style.background = isOn ? 'var(--surface3)' : 'var(--accent)';
+  el.querySelector('div').style.transform = isOn ? 'translateX(0)' : 'translateX(16px)';
+}
+
+function triggerUpload() {
+  (document.getElementById('file-input') || document.getElementById('file-input2')).click();
+}
+
+function handleUpload(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(f=>{
+    MEDIA_EMOJIS.push('📎');
+    pushNotif(`Media uploaded: ${f.name} stored via MongoDB GridFS`, 'redis');
+  });
+  renderMediaGrid('media-grid', 12);
+  renderMediaGrid('full-media-grid', 24);
+}
+
+// ======= PAGE NAVIGATION =======
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  const titles = { feed:'Feed', profile:'Profile', messages:'Messages', analytics:'Analytics', media:'Media Library', explore:'Explore', notifications:'Notifications' };
+  document.getElementById('page-title').textContent = titles[name]||name;
+  event.currentTarget.classList.add('active');
+  if (name==='analytics') { setTimeout(initCharts,50); renderAnalytics(); }
+  if (name==='messages') { renderMessages(); renderMainChat(); }
+  if (name==='notifications') { renderNotifications('full-notifications'); renderNotifSettings(); }
+  if (name==='media') renderMediaGrid('full-media-grid',24);
+  if (name==='explore') {
+    const expPosts = [...POSTS].sort(()=>Math.random()-0.5);
+    renderPosts('explore-posts', expPosts);
+    const el = document.getElementById('explore-trending');
+    if(el) el.innerHTML = TRENDING.map((t,i)=>`
+      <div class="trend-item">
+        <div class="trend-rank">${i+1}</div>
+        <div class="trend-info"><div class="trend-tag">${t.tag}</div><div class="trend-count">${t.count}</div></div>
+        <div class="trend-bar-wrap"><div class="trend-bar" style="width:${t.pct}%;"></div></div>
+      </div>`).join('');
+  }
+}
+
+// ======= INIT =======
+renderPosts('posts-feed', POSTS);
+renderPosts('profile-posts', POSTS.slice(0,3));
+renderTrending();
+renderSuggested();
+renderNotifications('notif-list');
+renderFloatChat();
+renderMediaGrid('media-grid', 12);
+renderMediaGrid('full-media-grid', 18);
+
+// Simulate live Socket.IO events
+const liveEvents = [
+  ()=>pushNotif('<strong>Siddharth V.</strong> liked your post', 'like'),
+  ()=>pushNotif('<strong>Deepika R.</strong> started following you', 'follow'),
+  ()=>pushNotif('Redis Pub/Sub: notification queue flushed (12 events)', 'redis'),
+  ()=>pushNotif('<strong>Kavya R.</strong> mentioned you in a comment', 'comment'),
+];
+let evtIdx=0;
+setInterval(()=>{
+  liveEvents[evtIdx%liveEvents.length]();
+  evtIdx++;
+}, 8000);
+
+</script>
+</body>
+</html>
